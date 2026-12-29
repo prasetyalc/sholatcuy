@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sholatcuy by Leafcoder Digital</title>
+<meta name="description" content="Jadwal sholat harian dan bulanan kota-kota di Indonesia, lengkap dengan hitung mundur dan arah kiblat.">
+<style>
+:root{color-scheme:light;--bg:#fff;--sub:#f6f8fa;--line:#d1d9e0;--fg:#1f2328;--mut:#59636e;--link:#0969da;--ok:#1f883d;--hi:#dafbe1;--tab:#fd8c73}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d1117;--sub:#151b23;--line:#3d444d;--fg:#f0f6fc;--mut:#9198a1;--link:#4493f8;--ok:#238636;--hi:#12261e;--tab:#f78166}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+header{background:var(--sub);border-bottom:1px solid var(--line)}
+.wrap{max-width:960px;margin:auto;padding:0 16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:12px;padding-bottom:8px}
+h1{font-size:18px;margin:0;font-weight:400;color:#000}
+:root[data-theme=dark] h1{color:#fff}h1 b{font-weight:600}
+h2{font-size:14px;margin:0}
+button,select,input{font:inherit;font-weight:500;color:var(--fg);background:var(--sub);border:1px solid var(--line);border-radius:6px;padding:5px 12px;max-width:100%}
+header button,select,input{background:var(--bg)}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--link);outline-offset:1px}
+nav{display:flex;gap:8px}
+nav button{background:none!important;border:0;border-bottom:2px solid transparent;border-radius:0;padding:8px}
+nav button[aria-selected=true]{border-color:var(--tab);font-weight:600}
+main{padding-top:32px;padding-bottom:32px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.box{border:1px solid var(--line);border-radius:6px;margin-bottom:16px;overflow:auto}
+.head{background:var(--sub);border-bottom:1px solid var(--line);padding:12px 16px}
+.pad{padding:16px}
+.mut{color:var(--mut)}
+#count{font-size:32px;font-weight:600;font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;padding:10px 16px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.row:first-child{border:0}
+.row.next{background:var(--hi);box-shadow:inset 3px 0 var(--ok);font-weight:600}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:center}
+th{background:var(--sub)}
+tr.today{background:var(--hi);font-weight:600}
+footer{border-top:1px solid var(--line);padding:16px;text-align:center;font-size:12px;color:var(--mut)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <h1>🕌 <b>SHOLATCUY</b> by Leafcoder Digital</h1>
+    <button id="theme"></button>
+  </div>
+  <nav class="wrap" role="tablist">
+    <button role="tab" data-tab="hari" aria-selected="true">📅 Hari ini</button>
+    <button role="tab" data-tab="bulan" aria-selected="false">🗓️ Bulanan</button>
+    <button role="tab" data-tab="kiblat" aria-selected="false">🧭 Kiblat</button>
+  </nav>
+</header>
+<main class="wrap">
+  <div class="bar">
+    <select id="city" aria-label="Pilih kota"></select>
+    <button id="gps">📍 Pakai lokasi saya</button>
+  </div>
+  <p id="msg" class="mut" role="status"></p>
+  <section id="hari">
+    <div class="box pad">
+      <div id="label" class="mut"></div>
+      <div id="count"></div>
+      <div id="date" class="mut"></div>
+    </div>
+    <div class="box">
+      <div class="head"><h2 id="place"></h2></div>
+      <div id="list"></div>
+    </div>
+  </section>
+  <section id="bulan" hidden>
+    <div class="bar"><input type="month" id="month" aria-label="Pilih bulan"></div>
+    <div class="box"><table id="table"></table></div>
+  </section>
+  <section id="kiblat" hidden>
+    <div class="box pad">
+      <h2>🕋 Arah kiblat</h2>
+      <svg viewBox="0 0 200 200" width="220" role="img" aria-label="Kompas kiblat" style="max-width:100%;display:block;margin:12px auto">
+        <circle cx="100" cy="100" r="90" fill="none" stroke="var(--line)" stroke-width="2"/>
+        <text x="100" y="28" text-anchor="middle" fill="var(--fg)">U</text>
+        <path id="needle" d="M100 35L108 100H92Z" fill="var(--ok)"/>
+      </svg>
+      <p id="qibla" style="text-align:center"></p>
+    </div>
+  </section>
+</main>
+<footer>Dihitung otomatis (Subuh 20°, Isya 18°, ihtiyat 2 menit). Cocokkan dengan jadwal resmi Kemenag atau masjid setempat.<br>🤲 Semoga ibadahmu lancar<br>© Leafcoder Digital 🍃</footer>
+<script>
+const $=id=>document.getElementById(id);
+const CITIES=`Banda Aceh,5.548,95.324,7;Medan,3.595,98.672,7;Padang,-0.947,100.417,7;Pekanbaru,0.507,101.448,7;Tanjungpinang,0.919,104.446,7;Jambi,-1.610,103.613,7;Palembang,-2.976,104.775,7;Bengkulu,-3.800,102.266,7;Bandar Lampung,-5.450,105.267,7;Pangkalpinang,-2.129,106.114,7;Jakarta,-6.175,106.827,7;Serang,-6.120,106.150,7;Bandung,-6.917,107.619,7;Semarang,-6.967,110.417,7;Yogyakarta,-7.796,110.370,7;Surabaya,-7.258,112.752,7;Pontianak,-0.027,109.343,7;Palangka Raya,-2.208,113.917,7;Banjarmasin,-3.319,114.592,8;Samarinda,-0.502,117.154,8;Tanjung Selor,2.838,117.365,8;Denpasar,-8.650,115.217,8;Mataram,-8.583,116.117,8;Kupang,-10.177,123.607,8;Makassar,-5.148,119.432,8;Mamuju,-2.675,118.889,8;Palu,-0.900,119.870,8;Kendari,-3.998,122.513,8;Gorontalo,0.544,123.060,8;Manado,1.475,124.842,8;Ambon,-3.695,128.181,9;Sofifi,0.737,127.559,9;Manokwari,-0.862,134.062,9;Sorong,-0.876,131.255,9;Jayapura,-2.533,140.717,9;Nabire,-3.368,135.496,9;Wamena,-4.097,138.951,9;Merauke,-8.493,140.402,9`
+.split(';').map(s=>{const [n,a,o,z]=s.split(',');return{n,lat:+a,lon:+o,tz:+z}});
+const NAMES=['Imsak','Subuh','Terbit','Dhuha','Dzuhur','Ashar','Maghrib','Isya'];
+const ICONS=['🌌','🌄','🌅','🌤️','☀️','⛅','🌇','🌙'];
+const R=Math.PI/180,sin=a=>Math.sin(a*R),cos=a=>Math.cos(a*R);
+const load=k=>{try{return localStorage.getItem(k)}catch{return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+
+// Hasil: menit sejak tengah malam waktu setempat, urut sesuai NAMES
+function times(y,m,d,p){
+  const n=Date.UTC(y,m,d)/864e5-10957.5+.5-p.lon/360;
+  const g=357.529+.98560028*n,q=280.459+.98564736*n;
+  const L=q+1.915*sin(g)+.02*sin(2*g),e=23.439-.00000036*n;
+  const ra=Math.atan2(cos(e)*sin(L),cos(L))/R/15;
+  const dec=Math.asin(sin(e)*sin(L))/R;
+  const eqt=((q/15-ra)%24+36)%24-12;
+  const noon=12+p.tz-p.lon/15-eqt;
+  const T=a=>Math.acos((-sin(a)-sin(dec)*sin(p.lat))/(cos(dec)*cos(p.lat)))/R/15;
+  const asr=Math.atan(1/(1+Math.tan(Math.abs(p.lat-dec)*R)))/R;
+  const up=h=>Math.ceil(h*60)+2;
+  const subuh=up(noon-T(20));
+  return[subuh-10,subuh,Math.floor((noon-T(.833))*60)-2,up(noon-T(-4.5)),up(noon),up(noon+T(-asr)),up(noon+T(.833)),up(noon+T(18))];
+}
+const pad=n=>String(n).padStart(2,'0');
+const hm=t=>pad(Math.floor(t/60)%24)+':'+pad(t%60);
+const zone=z=>({7:'WIB',8:'WITA',9:'WIT'}[z]||'UTC'+(z>=0?'+':'')+z);
+const now=()=>new Date(Date.now()+place.tz*36e5); // baca dengan getUTC*
+
+let place=CITIES.find(c=>c.n===load('kota'))||CITIES.find(c=>c.n==='Jakarta');
+
+function tick(){
+  const t=now(),y=t.getUTCFullYear(),m=t.getUTCMonth(),d=t.getUTCDate();
+  const today=times(y,m,d,place);
+  const sec=t.getUTCHours()*3600+t.getUTCMinutes()*60+t.getUTCSeconds();
+  // hitung mundur hanya untuk imsak dan sholat wajib
+  let i=[0,1,4,5,6,7].find(i=>today[i]*60>sec),target;
+  if(i===undefined){i=0;target=times(y,m,d+1,place)[0]*60+86400}
+  else target=today[i]*60;
+  const s=target-sec;
+  $('label').textContent=`⏳ Menuju ${ICONS[i]} ${NAMES[i]} (${hm(Math.floor(target/60))} ${zone(place.tz)})`;
+  $('count').textContent=[s/3600,s/60%60,s%60].map(v=>pad(Math.floor(v))).join(':');
+  const opt={timeZone:'UTC',day:'numeric',month:'long',year:'numeric'};
+  let hijri='';
+  try{hijri=' / '+new Intl.DateTimeFormat('id-ID-u-ca-islamic-umalqura',opt).format(t)+' (perkiraan)'}catch{}
+  $('date').textContent=new Intl.DateTimeFormat('id-ID',{...opt,weekday:'long'}).format(t)+hijri;
+  $('place').textContent='🕌 Jadwal sholat '+place.n;
+  $('list').innerHTML=NAMES.map((n,k)=>`<div class="row${k===i?' next':''}"><span>${ICONS[k]} ${n}</span><span>${hm(today[k])}</span></div>`).join('');
+}
+function monthly(){
+  const [y,m]=$('month').value.split('-').map(Number);
+  if(!y)return;
+  const today=now().toISOString().slice(0,10);
+  let h='<tr><th>Tgl</th>'+NAMES.map(n=>`<th>${n}</th>`).join('')+'</tr>';
+  const days=new Date(Date.UTC(y,m,0)).getUTCDate();
+  for(let d=1;d<=days;d++){
+    const cur=`${y}-${pad(m)}-${pad(d)}`===today;
+    h+=`<tr class="${cur?'today':''}"><td>${d}</td>${times(y,m-1,d,place).map(t=>`<td>${hm(t)}</td>`).join('')}</tr>`;
+  }
+  $('table').innerHTML=h;
+}
+function qibla(){
+  const dl=39.8262-place.lon;
+  const a=(Math.atan2(sin(dl),cos(place.lat)*Math.tan(21.4225*R)-sin(place.lat)*cos(dl))/R+360)%360;
+  $('needle').setAttribute('transform',`rotate(${a} 100 100)`);
+  $('qibla').textContent=`${a.toFixed(1)}° dari utara searah jarum jam (${place.n})`;
+}
+function render(){tick();monthly();qibla()}
+
+function theme(v){
+  document.documentElement.dataset.theme=v;
+  $('theme').textContent=v==='dark'?'☀️ Mode terang':'🌙 Mode gelap';
+}
+theme(load('tema')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
+$('theme').onclick=()=>{const v=document.documentElement.dataset.theme==='dark'?'light':'dark';theme(v);save('tema',v)};
+
+$('city').innerHTML=CITIES.map(c=>c.n).sort().map(n=>`<option>${n}</option>`).join('')+'<option hidden>Lokasi saya</option>';
+$('city').value=place.n;
+$('city').onchange=e=>{place=CITIES.find(c=>c.n===e.target.value);save('kota',place.n);$('msg').textContent='';render()};
+$('gps').onclick=()=>{
+  const fail=()=>$('msg').textContent='Lokasi tidak bisa dibaca. Izinkan akses lokasi atau pilih kota dari daftar.';
+  if(!navigator.geolocation)return fail();
+  $('msg').textContent='Mencari lokasi…';
+  navigator.geolocation.getCurrentPosition(({coords:c})=>{
+    place={n:'Lokasi saya',lat:c.latitude,lon:c.longitude,tz:-new Date().getTimezoneOffset()/60};
+    $('city').value=place.n;$('msg').textContent='';render();
+  },fail,{timeout:10000});
+};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-tab]').forEach(x=>{
+    x.setAttribute('aria-selected',x===b);
+    $(x.dataset.tab).hidden=x!==b;
+  });
+});
+$('month').value=now().toISOString().slice(0,7);
+$('month').onchange=monthly;
+render();
+setInterval(tick,1000);
+</script>
+</body>
+</html>

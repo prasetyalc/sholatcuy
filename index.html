@@ -37,12 +37,12 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;whit
 th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:center}
 th{background:var(--sub)}
 tr.today{background:var(--hi);font-weight:600}
+summary{cursor:pointer;padding:12px 16px;background:var(--sub);font-weight:600}
+.arab{font:26px/2.2 "Amiri","Scheherazade New","Noto Naskh Arabic",serif;margin:0;text-align:right}
+nav{overflow-x:auto}
+nav button{white-space:nowrap;flex:none}
 footer{border-top:1px solid var(--line);padding:16px;text-align:center;font-size:12px;color:var(--mut)}
 </style>
-        <!-- Favicon and Touch Icons  -->
-<link rel="shortcut icon" href="https://danangadhi.vercel.app/assets/images/logo/danangadhi-logo.png">
-<link rel="apple-touch-icon-precomposed" href="https://danangadhi.vercel.app/assets/images/logo/danangadhi-logo.png">
-  
 </head>
 <body>
 <header>
@@ -53,9 +53,10 @@ footer{border-top:1px solid var(--line);padding:16px;text-align:center;font-size
   <nav class="wrap" role="tablist">
     <button role="tab" data-tab="hari" aria-selected="true">📅 Hari ini</button>
     <button role="tab" data-tab="bulan" aria-selected="false">🗓️ Bulanan</button>
-    <button role="tab" data-tab="kiblat" aria-selected="false">🧭 Kiblat</button>
+    <button role="tab" data-tab="doa" aria-selected="false">🤲 Doa Sholat</button>
+    <button role="tab" data-tab="wirid" aria-selected="false">📿 Doa Setelah Sholat Fardhu</button>
   </nav>
-</header><br/>
+</header>
 <main class="wrap">
   <div class="bar">
     <select id="city" aria-label="Pilih kota"></select>
@@ -63,6 +64,7 @@ footer{border-top:1px solid var(--line);padding:16px;text-align:center;font-size
   </div>
   <p id="msg" class="mut" role="status"></p>
   <section id="hari">
+    <p id="loc" style="font-weight:600;overflow-wrap:anywhere;margin:0 0 12px"></p>
     <div class="box pad">
       <div id="label" class="mut"></div>
       <div id="count"></div>
@@ -77,16 +79,29 @@ footer{border-top:1px solid var(--line);padding:16px;text-align:center;font-size
     <div class="bar"><input type="month" id="month" aria-label="Pilih bulan"></div>
     <div class="box"><table id="table"></table></div>
   </section>
-  <section id="kiblat" hidden>
-    <div class="box pad">
-      <h2>🕋 Arah kiblat</h2>
-      <svg viewBox="0 0 200 200" width="220" role="img" aria-label="Kompas kiblat" style="max-width:100%;display:block;margin:12px auto">
-        <circle cx="100" cy="100" r="90" fill="none" stroke="var(--line)" stroke-width="2"/>
-        <text x="100" y="28" text-anchor="middle" fill="var(--fg)">U</text>
-        <path id="needle" d="M100 35L108 100H92Z" fill="var(--ok)"/>
-      </svg>
-      <p id="qibla" style="text-align:center"></p>
-    </div>
+  <section id="doa" hidden>
+    <details class="box"><summary>Niat sholat Subuh</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">أُصَلِّيْ فَرْضَ الصُّبْحِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً لِلّٰهِ تَعَالَى</p><p><i>Ushallî fardhas shubhi rak‘ataini mustaqbilal qiblati adâ’an lillâhi ta‘âlâ.</i></p><p class="mut">Aku niat sholat fardhu Subuh dua rakaat menghadap kiblat, tunai, karena Allah Ta‘ala.</p></div></details>
+    <details class="box"><summary>Niat Dzuhur, Ashar, Maghrib, Isya</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">أُصَلِّيْ فَرْضَ الظُّهْرِ / الْعَصْرِ / الْعِشَاءِ أَرْبَعَ رَكَعَاتٍ، الْمَغْرِبِ ثَلَاثَ رَكَعَاتٍ، مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً لِلّٰهِ تَعَالَى</p><p><i>Ushallî fardhazh zhuhri / ‘ashri / ‘isyâ’i arba‘a raka‘âtin (Maghrib: fardhal maghribi tsalâtsa raka‘âtin) mustaqbilal qiblati adâ’an lillâhi ta‘âlâ.</i></p><p class="mut">Sebut satu sholat yang dikerjakan: empat rakaat untuk Dzuhur, Ashar, Isya; tiga rakaat untuk Maghrib.</p></div></details>
+    <details class="box"><summary>Takbiratul ihram</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">اَللّٰهُ أَكْبَرُ</p><p><i>Allâhu akbar.</i></p><p class="mut">Allah Maha Besar.</p></div></details>
+    <details class="box"><summary>Doa iftitah</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">اَللّٰهُ أَكْبَرُ كَبِيْرًا وَالْحَمْدُ لِلّٰهِ كَثِيْرًا وَسُبْحَانَ اللّٰهِ بُكْرَةً وَأَصِيْلًا. إِنِّيْ وَجَّهْتُ وَجْهِيَ لِلَّذِيْ فَطَرَ السَّمَاوَاتِ وَالْأَرْضَ حَنِيْفًا مُسْلِمًا وَمَا أَنَا مِنَ الْمُشْرِكِيْنَ. إِنَّ صَلَاتِيْ وَنُسُكِيْ وَمَحْيَايَ وَمَمَاتِيْ لِلّٰهِ رَبِّ الْعَالَمِيْنَ، لَا شَرِيْكَ لَهُ وَبِذٰلِكَ أُمِرْتُ وَأَنَا مِنَ الْمُسْلِمِيْنَ</p><p><i>Allâhu akbar kabîrâ, walhamdu lillâhi katsîrâ, wa subhânallâhi bukratan wa ashîlâ. Innî wajjahtu wajhiya lilladzî fatharas samâwâti wal ardha hanîfan musliman wa mâ ana minal musyrikîn. Inna shalâtî wa nusukî wa mahyâya wa mamâtî lillâhi rabbil ‘âlamîn, lâ syarîka lahu wa bidzâlika umirtu wa ana minal muslimîn.</i></p><p class="mut">Allah Maha Besar dan segala puji bagi-Nya. Aku hadapkan diriku kepada Pencipta langit dan bumi dengan lurus dan berserah diri. Sholat, ibadah, hidup, dan matiku hanya untuk Allah, Tuhan semesta alam, tanpa sekutu.</p></div></details>
+    <details class="box"><summary>Rukuk (3 kali)</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">سُبْحَانَ رَبِّيَ الْعَظِيْمِ وَبِحَمْدِهِ</p><p><i>Subhâna rabbiyal ‘azhîmi wa bihamdih.</i></p><p class="mut">Maha Suci Tuhanku Yang Maha Agung, dan segala puji bagi-Nya.</p></div></details>
+    <details class="box"><summary>I‘tidal</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">سَمِعَ اللّٰهُ لِمَنْ حَمِدَهُ. رَبَّنَا لَكَ الْحَمْدُ مِلْءَ السَّمَاوَاتِ وَمِلْءَ الْأَرْضِ وَمِلْءَ مَا شِئْتَ مِنْ شَيْءٍ بَعْدُ</p><p><i>Sami‘allâhu liman hamidah. Rabbanâ lakal hamdu mil’as samâwâti wa mil’al ardhi wa mil’a mâ syi’ta min syai’in ba‘du.</i></p><p class="mut">Allah mendengar orang yang memuji-Nya. Ya Tuhan kami, bagi-Mu pujian sepenuh langit, bumi, dan apa saja yang Engkau kehendaki.</p></div></details>
+    <details class="box"><summary>Sujud (3 kali)</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">سُبْحَانَ رَبِّيَ الْأَعْلَى وَبِحَمْدِهِ</p><p><i>Subhâna rabbiyal a‘lâ wa bihamdih.</i></p><p class="mut">Maha Suci Tuhanku Yang Maha Tinggi, dan segala puji bagi-Nya.</p></div></details>
+    <details class="box"><summary>Duduk di antara dua sujud</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">رَبِّ اغْفِرْ لِيْ وَارْحَمْنِيْ وَاجْبُرْنِيْ وَارْفَعْنِيْ وَارْزُقْنِيْ وَاهْدِنِيْ وَعَافِنِيْ وَاعْفُ عَنِّيْ</p><p><i>Rabbighfir lî warhamnî wajburnî warfa‘nî warzuqnî wahdinî wa ‘âfinî wa‘fu ‘annî.</i></p><p class="mut">Tuhanku, ampuni, rahmati, cukupkan, angkat derajat, beri rezeki, beri petunjuk, sehatkan, dan maafkan aku.</p></div></details>
+    <details class="box"><summary>Tasyahud awal</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">اَلتَّحِيَّاتُ الْمُبَارَكَاتُ الصَّلَوَاتُ الطَّيِّبَاتُ لِلّٰهِ. اَلسَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللّٰهِ وَبَرَكَاتُهُ. اَلسَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللّٰهِ الصَّالِحِيْنَ. أَشْهَدُ أَنْ لَا إِلٰهَ إِلَّا اللّٰهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا رَسُوْلُ اللّٰهِ. اَللّٰهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ</p><p><i>At-tahiyyâtul mubârakâtus shalawâtut thayyibâtu lillâh. As-salâmu ‘alaika ayyuhan nabiyyu wa rahmatullâhi wa barakâtuh. As-salâmu ‘alainâ wa ‘alâ ‘ibâdillâhis shâlihîn. Asyhadu an lâ ilâha illallâh, wa asyhadu anna Muhammadan rasûlullâh. Allâhumma shalli ‘alâ sayyidinâ Muhammad.</i></p><p class="mut">Segala penghormatan dan kebaikan milik Allah. Salam untuk Nabi, untuk kami, dan para hamba yang saleh. Aku bersaksi tiada tuhan selain Allah dan Muhammad utusan Allah. Ya Allah, limpahkan sholawat kepada Nabi Muhammad.</p></div></details>
+    <details class="box"><summary>Tambahan tasyahud akhir</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى سَيِّدِنَا إِبْرَاهِيْمَ وَعَلَى آلِ سَيِّدِنَا إِبْرَاهِيْمَ، وَبَارِكْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى سَيِّدِنَا إِبْرَاهِيْمَ وَعَلَى آلِ سَيِّدِنَا إِبْرَاهِيْمَ، فِي الْعَالَمِيْنَ إِنَّكَ حَمِيْدٌ مَجِيْدٌ</p><p><i>Wa ‘alâ âli sayyidinâ Muhammad, kamâ shallaita ‘alâ sayyidinâ Ibrâhîm wa ‘alâ âli sayyidinâ Ibrâhîm, wa bârik ‘alâ sayyidinâ Muhammad wa ‘alâ âli sayyidinâ Muhammad, kamâ bârakta ‘alâ sayyidinâ Ibrâhîm wa ‘alâ âli sayyidinâ Ibrâhîm, fil ‘âlamîna innaka hamîdum majîd.</i></p><p class="mut">Dibaca setelah tasyahud awal: sholawat dan berkah bagi Nabi Muhammad dan keluarganya, sebagaimana bagi Nabi Ibrahim dan keluarganya.</p></div></details>
+    <details class="box"><summary>Doa qunut (Subuh)</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">اَللّٰهُمَّ اهْدِنِيْ فِيْمَنْ هَدَيْتَ، وَعَافِنِيْ فِيْمَنْ عَافَيْتَ، وَتَوَلَّنِيْ فِيْمَنْ تَوَلَّيْتَ، وَبَارِكْ لِيْ فِيْمَا أَعْطَيْتَ، وَقِنِيْ شَرَّ مَا قَضَيْتَ، فَإِنَّكَ تَقْضِيْ وَلَا يُقْضَى عَلَيْكَ، وَإِنَّهُ لَا يَذِلُّ مَنْ وَالَيْتَ، وَلَا يَعِزُّ مَنْ عَادَيْتَ، تَبَارَكْتَ رَبَّنَا وَتَعَالَيْتَ</p><p><i>Allâhummahdinî fîman hadait, wa ‘âfinî fîman ‘âfait, wa tawallanî fîman tawallait, wa bârik lî fîmâ a‘thait, wa qinî syarra mâ qadhait, fa innaka taqdhî wa lâ yuqdhâ ‘alaik, wa innahu lâ yadzillu man wâlait, wa lâ ya‘izzu man ‘âdait, tabârakta rabbanâ wa ta‘âlait.</i></p><p class="mut">Ya Allah, beri aku petunjuk, kesehatan, perlindungan, dan keberkahan, serta jauhkan aku dari keburukan takdir. Maha Berkah dan Maha Tinggi Engkau.</p></div></details>
+    <details class="box"><summary>Salam</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">اَلسَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللّٰهِ</p><p><i>As-salâmu ‘alaikum wa rahmatullâh.</i></p><p class="mut">Semoga keselamatan dan rahmat Allah tercurah atas kalian.</p></div></details>
+  </section>
+  <section id="wirid" hidden>
+    <details class="box"><summary>Istighfar (3 kali)</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">أَسْتَغْفِرُ اللّٰهَ الْعَظِيْمَ الَّذِيْ لَا إِلٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّوْمُ وَأَتُوْبُ إِلَيْهِ</p><p><i>Astaghfirullâhal ‘azhîmal ladzî lâ ilâha illâ huwal hayyul qayyûmu wa atûbu ilaih.</i></p><p class="mut">Aku memohon ampun kepada Allah Yang Maha Agung, Yang Maha Hidup lagi Maha Berdiri sendiri, dan aku bertobat kepada-Nya.</p></div></details>
+    <details class="box"><summary>Tahlil (3 kali)</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">لَا إِلٰهَ إِلَّا اللّٰهُ وَحْدَهُ لَا شَرِيْكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ يُحْيِيْ وَيُمِيْتُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيْرٌ</p><p><i>Lâ ilâha illallâhu wahdahu lâ syarîka lah, lahul mulku wa lahul hamdu yuhyî wa yumîtu wa huwa ‘alâ kulli syai’in qadîr.</i></p><p class="mut">Tiada tuhan selain Allah Yang Esa. Milik-Nya kerajaan dan pujian, Dia menghidupkan dan mematikan, serta Maha Kuasa atas segala sesuatu.</p></div></details>
+    <details class="box"><summary>Doa memohon keselamatan</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">اَللّٰهُمَّ أَنْتَ السَّلَامُ، وَمِنْكَ السَّلَامُ، وَإِلَيْكَ يَعُوْدُ السَّلَامُ، فَحَيِّنَا رَبَّنَا بِالسَّلَامِ، وَأَدْخِلْنَا الْجَنَّةَ دَارَ السَّلَامِ، تَبَارَكْتَ رَبَّنَا وَتَعَالَيْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ</p><p><i>Allâhumma antas salâm, wa minkas salâm, wa ilaika ya‘ûdus salâm, fa hayyinâ rabbanâ bis salâm, wa adkhilnal jannata dâras salâm, tabârakta rabbanâ wa ta‘âlaita yâ dzal jalâli wal ikrâm.</i></p><p class="mut">Ya Allah, Engkau sumber keselamatan. Hidupkan kami dengan selamat dan masukkan kami ke surga, wahai Pemilik keagungan dan kemuliaan.</p></div></details>
+    <details class="box"><summary>Tasbih (33 kali)</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">سُبْحَانَ اللّٰهِ</p><p><i>Subhânallâh.</i></p><p class="mut">Maha Suci Allah.</p></div></details>
+    <details class="box"><summary>Tahmid (33 kali)</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">اَلْحَمْدُ لِلّٰهِ</p><p><i>Alhamdulillâh.</i></p><p class="mut">Segala puji bagi Allah.</p></div></details>
+    <details class="box"><summary>Takbir (33 kali)</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">اَللّٰهُ أَكْبَرُ</p><p><i>Allâhu akbar.</i></p><p class="mut">Allah Maha Besar.</p></div></details>
+    <details class="box"><summary>Doa kebaikan dunia akhirat</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ</p><p><i>Rabbanâ âtinâ fid dunyâ hasanah, wa fil âkhirati hasanah, wa qinâ ‘adzâban nâr.</i></p><p class="mut">Ya Tuhan kami, berilah kami kebaikan di dunia dan akhirat, dan lindungi kami dari siksa neraka.</p></div></details>
+    <details class="box"><summary>Doa untuk orang tua</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">رَبِّ اغْفِرْ لِيْ وَلِوَالِدَيَّ وَارْحَمْهُمَا كَمَا رَبَّيَانِيْ صَغِيْرًا</p><p><i>Rabbighfir lî wa liwâlidayya warhamhumâ kamâ rabbayânî shaghîrâ.</i></p><p class="mut">Tuhanku, ampuni aku dan kedua orang tuaku, sayangi mereka sebagaimana mereka mendidikku sewaktu kecil.</p></div></details>
   </section>
 </main>
 <footer>Dihitung otomatis (Subuh 20°, Isya 18°, ihtiyat 2 menit). Cocokkan dengan jadwal resmi Kemenag atau masjid setempat.<br>🤲 Semoga ibadahmu lancar<br>© Leafcoder Digital 🍃</footer>
@@ -94,6 +109,7 @@ footer{border-top:1px solid var(--line);padding:16px;text-align:center;font-size
 const $=id=>document.getElementById(id);
 const CITIES=`Banda Aceh,5.548,95.324,7;Medan,3.595,98.672,7;Padang,-0.947,100.417,7;Pekanbaru,0.507,101.448,7;Tanjungpinang,0.919,104.446,7;Jambi,-1.610,103.613,7;Palembang,-2.976,104.775,7;Bengkulu,-3.800,102.266,7;Bandar Lampung,-5.450,105.267,7;Pangkalpinang,-2.129,106.114,7;Jakarta,-6.175,106.827,7;Serang,-6.120,106.150,7;Bandung,-6.917,107.619,7;Semarang,-6.967,110.417,7;Yogyakarta,-7.796,110.370,7;Surabaya,-7.258,112.752,7;Pontianak,-0.027,109.343,7;Palangka Raya,-2.208,113.917,7;Banjarmasin,-3.319,114.592,8;Samarinda,-0.502,117.154,8;Tanjung Selor,2.838,117.365,8;Denpasar,-8.650,115.217,8;Mataram,-8.583,116.117,8;Kupang,-10.177,123.607,8;Makassar,-5.148,119.432,8;Mamuju,-2.675,118.889,8;Palu,-0.900,119.870,8;Kendari,-3.998,122.513,8;Gorontalo,0.544,123.060,8;Manado,1.475,124.842,8;Ambon,-3.695,128.181,9;Sofifi,0.737,127.559,9;Manokwari,-0.862,134.062,9;Sorong,-0.876,131.255,9;Jayapura,-2.533,140.717,9;Nabire,-3.368,135.496,9;Wamena,-4.097,138.951,9;Merauke,-8.493,140.402,9`
 .split(';').map(s=>{const [n,a,o,z]=s.split(',');return{n,lat:+a,lon:+o,tz:+z}});
+'Aceh,Sumatera Utara,Sumatera Barat,Riau,Kepulauan Riau,Jambi,Sumatera Selatan,Bengkulu,Lampung,Kepulauan Bangka Belitung,DKI Jakarta,Banten,Jawa Barat,Jawa Tengah,DI Yogyakarta,Jawa Timur,Kalimantan Barat,Kalimantan Tengah,Kalimantan Selatan,Kalimantan Timur,Kalimantan Utara,Bali,Nusa Tenggara Barat,Nusa Tenggara Timur,Sulawesi Selatan,Sulawesi Barat,Sulawesi Tengah,Sulawesi Tenggara,Gorontalo,Sulawesi Utara,Maluku,Maluku Utara,Papua Barat,Papua Barat Daya,Papua,Papua Tengah,Papua Pegunungan,Papua Selatan'.split(',').forEach((v,i)=>CITIES[i].detail=CITIES[i].n+', '+v);
 const NAMES=['Imsak','Subuh','Terbit','Dhuha','Dzuhur','Ashar','Maghrib','Isya'];
 const ICONS=['🌌','🌄','🌅','🌤️','☀️','⛅','🌇','🌙'];
 const R=Math.PI/180,sin=a=>Math.sin(a*R),cos=a=>Math.cos(a*R);
@@ -137,6 +153,7 @@ function tick(){
   let hijri='';
   try{hijri=' / '+new Intl.DateTimeFormat('id-ID-u-ca-islamic-umalqura',opt).format(t)+' (perkiraan)'}catch{}
   $('date').textContent=new Intl.DateTimeFormat('id-ID',{...opt,weekday:'long'}).format(t)+hijri;
+  $('loc').textContent='📍 '+(place.detail||place.n);
   $('place').textContent='🕌 Jadwal sholat '+place.n;
   $('list').innerHTML=NAMES.map((n,k)=>`<div class="row${k===i?' next':''}"><span>${ICONS[k]} ${n}</span><span>${hm(today[k])}</span></div>`).join('');
 }
@@ -152,13 +169,7 @@ function monthly(){
   }
   $('table').innerHTML=h;
 }
-function qibla(){
-  const dl=39.8262-place.lon;
-  const a=(Math.atan2(sin(dl),cos(place.lat)*Math.tan(21.4225*R)-sin(place.lat)*cos(dl))/R+360)%360;
-  $('needle').setAttribute('transform',`rotate(${a} 100 100)`);
-  $('qibla').textContent=`${a.toFixed(1)}° dari utara searah jarum jam (${place.n})`;
-}
-function render(){tick();monthly();qibla()}
+function render(){tick();monthly()}
 
 function theme(v){
   document.documentElement.dataset.theme=v;
@@ -177,6 +188,14 @@ $('gps').onclick=()=>{
   navigator.geolocation.getCurrentPosition(({coords:c})=>{
     place={n:'Lokasi saya',lat:c.latitude,lon:c.longitude,tz:-new Date().getTimezoneOffset()/60};
     $('city').value=place.n;$('msg').textContent='';render();
+    const p=place;
+    fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&accept-language=id&lat=${p.lat}&lon=${p.lon}`)
+      .then(r=>r.ok?r.json():Promise.reject())
+      .then(({address:a})=>{
+        p.detail=[a.village||a.suburb||a.neighbourhood,a.city_district||a.municipality,a.city||a.county,a.state].filter(Boolean).join(', ');
+        tick();
+      })
+      .catch(()=>$('msg').textContent='Nama lokasi tidak bisa dimuat, jadwal tetap sesuai koordinat Anda.');
   },fail,{timeout:10000});
 };
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{

@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sholatcuy by Leafcoder Digital</title>
+<meta name="description" content="Jadwal sholat harian dan bulanan kota-kota di Indonesia, lengkap dengan hitung mundur dan arah kiblat.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f883d">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:light;--bg:#f6f8fa;--sub:#fff;--line:#d1d9e0;--fg:#1f2328;--mut:#59636e;--link:#0969da;--ok:#1f883d;--hi:#dafbe1}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d1117;--sub:#151b23;--line:#30363d;--fg:#f0f6fc;--mut:#9198a1;--link:#4493f8;--ok:#238636;--hi:#12261e}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(60rem 28rem at 50% -8rem,color-mix(in srgb,var(--ok) 22%,transparent),transparent) no-repeat,var(--bg);color:var(--fg);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+.wrap{max-width:880px;margin:auto;padding:0 16px}
+header{border-bottom:1px solid var(--line);background:var(--sub)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:12px;padding-bottom:12px}
+h1{font-size:18px;margin:0;font-weight:400;letter-spacing:-.01em;color:#000}
+:root[data-theme=dark] h1{color:#fff}
+h1 b{font-weight:800}
+h2{font-size:15px;margin:0}
+button,select,input{font:inherit;font-weight:500;color:var(--fg);background:var(--sub);border:1px solid var(--line);border-radius:999px;padding:8px 16px;max-width:100%;transition:border-color .2s,background .2s}
+button{cursor:pointer}
+button:hover,select:hover{border-color:var(--ok)}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:12px}
+nav button{white-space:nowrap;flex:none;background:none;border-color:transparent;color:var(--mut)}
+nav button[aria-selected=true]{background:var(--ok);color:#fff}
+main{padding-top:56px;padding-bottom:32px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.box{background:var(--sub);border:1px solid var(--line);border-radius:20px;margin-bottom:14px;overflow:auto;box-shadow:0 8px 24px -18px #0006}
+.head{padding:16px 20px 0}
+.pad{padding:20px}
+.mut{color:var(--mut)}
+#hari>.pad{text-align:center;padding:32px 16px;background:linear-gradient(145deg,#116329,#1f883d);border:0;color:#fff}
+#hari>.pad .mut{color:#fff}
+#count{font-size:clamp(48px,14vw,96px);line-height:1.1;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin:8px 0}
+#list{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:16px}
+.row{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 6px;border:1px solid var(--line);border-radius:16px;font-variant-numeric:tabular-nums}
+.row span:last-child{font-size:22px;font-weight:700}
+.row.next{background:var(--hi);border-color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:center}
+tr.today{background:var(--hi);font-weight:700}
+summary{cursor:pointer;padding:16px 20px;font-weight:600}
+details[open] summary{border-bottom:1px solid var(--line)}
+.arab{font:28px/2.3 "Amiri","Scheherazade New","Noto Naskh Arabic",serif;margin:0;text-align:right}
+#hari>.pad{position:relative;overflow:hidden;isolation:isolate;background-size:220% 220%;animation:langit 12s ease-in-out infinite alternate;text-shadow:0 1px 6px #0008}
+#hari>.pad[data-waktu=pagi]{background-image:linear-gradient(135deg,#1e5a8a,#b4536b,#b86a1b)}
+#hari>.pad[data-waktu=siang]{background-image:linear-gradient(135deg,#0550ae,#0a7ab8,#2b8fc4)}
+#hari>.pad[data-waktu=sore]{background-image:linear-gradient(135deg,#4c2889,#a8385a,#b35309)}
+#hari>.pad[data-waktu=malam]{background-image:linear-gradient(135deg,#02040a,#0c1b3d,#2a1a5e)}
+#hari>.pad::after{content:"";position:absolute;z-index:-1;top:18px;right:24px;width:48px;height:48px;border-radius:50%;background:#ffe680;box-shadow:0 0 36px 12px #ffd33d88;animation:melayang 5s ease-in-out infinite alternate}
+#hari>.pad[data-waktu=sore]::after{top:auto;bottom:-20px;background:#ffa657;box-shadow:0 0 40px 16px #ff7b3988}
+#hari>.pad[data-waktu=malam]::after{background:transparent;box-shadow:-12px 8px 0 0 #f0f6fc;top:10px;right:16px}
+#hari>.pad[data-waktu=malam]::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(1.5px 1.5px at 20% 30%,#fff 99%,transparent),radial-gradient(1px 1px at 45% 70%,#fff 99%,transparent),radial-gradient(1.5px 1.5px at 65% 20%,#fff 99%,transparent),radial-gradient(1px 1px at 80% 60%,#fff 99%,transparent),radial-gradient(1px 1px at 10% 80%,#fff 99%,transparent);animation:kelip 2.5s ease-in-out infinite alternate}
+@keyframes langit{to{background-position:100% 100%}}
+@keyframes melayang{to{transform:translateY(12px)}}
+@keyframes kelip{to{opacity:.25}}
+@media(prefers-reduced-motion:reduce){#hari>.pad,#hari>.pad::before,#hari>.pad::after{animation:none!important}}
+footer{padding:24px 16px;text-align:center;font-size:12px;color:var(--mut)}
+@media(max-width:640px){
+  #list{grid-template-columns:repeat(2,1fr)}
+  body{padding-bottom:76px}
+  header nav{position:fixed;left:0;right:0;bottom:0;z-index:5;max-width:none;background:var(--sub);border-top:1px solid var(--line);padding:8px 8px env(safe-area-inset-bottom,0px)}
+  header nav button{flex:1;min-width:0;white-space:normal;font-size:12px;line-height:1.3;padding:10px 4px;border-radius:14px 14px 0 0}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <h1>🕌 <b>SHOLATCUY</b> by Leafcoder Digital</h1>
+    <button id="theme"></button>
+  </div>
+  <nav class="wrap" role="tablist">
+    <button role="tab" data-tab="hari" aria-selected="true">📅 Hari ini</button>
+    <button role="tab" data-tab="bulan" aria-selected="false">🗓️ Bulanan</button>
+    <button role="tab" data-tab="doa" aria-selected="false">🤲 Doa Sholat</button>
+    <button role="tab" data-tab="wirid" aria-selected="false">📿 Doa Setelah Sholat Fardhu</button>
+  </nav>
+</header>
+<main class="wrap">
+  <div class="bar">
+    <select id="city" aria-label="Pilih kota"></select>
+    <button id="install" hidden>📲 Pasang aplikasi</button>
+    <button id="gps">📍 Pakai lokasi saya</button>
+  </div>
+  <p id="msg" class="mut" role="status"></p>
+  <section id="hari">
+    <p id="loc" style="font-weight:600;overflow-wrap:anywhere;margin:0 0 12px"></p>
+    <div class="box pad">
+      <div id="label" class="mut"></div>
+      <div id="count"></div>
+      <div id="date" class="mut"></div>
+    </div>
+    <div class="box">
+      <div class="head"><h2 id="place"></h2></div>
+      <div id="list"></div>
+    </div>
+  </section>
+  <section id="bulan" hidden>
+    <div class="bar"><input type="month" id="month" aria-label="Pilih bulan"></div>
+    <div class="box"><table id="table"></table></div>
+  </section>
+  <section id="doa" hidden>
+    <details class="box"><summary>Niat sholat Subuh</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">أُصَلِّيْ فَرْضَ الصُّبْحِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً لِلّٰهِ تَعَالَى</p><p><i>Ushallî fardhas shubhi rak‘ataini mustaqbilal qiblati adâ’an lillâhi ta‘âlâ.</i></p><p class="mut">Aku niat sholat fardhu Subuh dua rakaat menghadap kiblat, tunai, karena Allah Ta‘ala.</p></div></details>
+    <details class="box"><summary>Niat Dzuhur, Ashar, Maghrib, Isya</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">أُصَلِّيْ فَرْضَ الظُّهْرِ / الْعَصْرِ / الْعِشَاءِ أَرْبَعَ رَكَعَاتٍ، الْمَغْرِبِ ثَلَاثَ رَكَعَاتٍ، مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً لِلّٰهِ تَعَالَى</p><p><i>Ushallî fardhazh zhuhri / ‘ashri / ‘isyâ’i arba‘a raka‘âtin (Maghrib: fardhal maghribi tsalâtsa raka‘âtin) mustaqbilal qiblati adâ’an lillâhi ta‘âlâ.</i></p><p class="mut">Sebut satu sholat yang dikerjakan: empat rakaat untuk Dzuhur, Ashar, Isya; tiga rakaat untuk Maghrib.</p></div></details>
+    <details class="box"><summary>Takbiratul ihram</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">اَللّٰهُ أَكْبَرُ</p><p><i>Allâhu akbar.</i></p><p class="mut">Allah Maha Besar.</p></div></details>
+    <details class="box"><summary>Doa iftitah</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">اَللّٰهُ أَكْبَرُ كَبِيْرًا وَالْحَمْدُ لِلّٰهِ كَثِيْرًا وَسُبْحَانَ اللّٰهِ بُكْرَةً وَأَصِيْلًا. إِنِّيْ وَجَّهْتُ وَجْهِيَ لِلَّذِيْ فَطَرَ السَّمَاوَاتِ وَالْأَرْضَ حَنِيْفًا مُسْلِمًا وَمَا أَنَا مِنَ الْمُشْرِكِيْنَ. إِنَّ صَلَاتِيْ وَنُسُكِيْ وَمَحْيَايَ وَمَمَاتِيْ لِلّٰهِ رَبِّ الْعَالَمِيْنَ، لَا شَرِيْكَ لَهُ وَبِذٰلِكَ أُمِرْتُ وَأَنَا مِنَ الْمُسْلِمِيْنَ</p><p><i>Allâhu akbar kabîrâ, walhamdu lillâhi katsîrâ, wa subhânallâhi bukratan wa ashîlâ. Innî wajjahtu wajhiya lilladzî fatharas samâwâti wal ardha hanîfan musliman wa mâ ana minal musyrikîn. Inna shalâtî wa nusukî wa mahyâya wa mamâtî lillâhi rabbil ‘âlamîn, lâ syarîka lahu wa bidzâlika umirtu wa ana minal muslimîn.</i></p><p class="mut">Allah Maha Besar dan segala puji bagi-Nya. Aku hadapkan diriku kepada Pencipta langit dan bumi dengan lurus dan berserah diri. Sholat, ibadah, hidup, dan matiku hanya untuk Allah, Tuhan semesta alam, tanpa sekutu.</p></div></details>
+    <details class="box"><summary>Rukuk (3 kali)</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">سُبْحَانَ رَبِّيَ الْعَظِيْمِ وَبِحَمْدِهِ</p><p><i>Subhâna rabbiyal ‘azhîmi wa bihamdih.</i></p><p class="mut">Maha Suci Tuhanku Yang Maha Agung, dan segala puji bagi-Nya.</p></div></details>
+    <details class="box"><summary>I‘tidal</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">سَمِعَ اللّٰهُ لِمَنْ حَمِدَهُ. رَبَّنَا لَكَ الْحَمْدُ مِلْءَ السَّمَاوَاتِ وَمِلْءَ الْأَرْضِ وَمِلْءَ مَا شِئْتَ مِنْ شَيْءٍ بَعْدُ</p><p><i>Sami‘allâhu liman hamidah. Rabbanâ lakal hamdu mil’as samâwâti wa mil’al ardhi wa mil’a mâ syi’ta min syai’in ba‘du.</i></p><p class="mut">Allah mendengar orang yang memuji-Nya. Ya Tuhan kami, bagi-Mu pujian sepenuh langit, bumi, dan apa saja yang Engkau kehendaki.</p></div></details>
+    <details class="box"><summary>Sujud (3 kali)</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">سُبْحَانَ رَبِّيَ الْأَعْلَى وَبِحَمْدِهِ</p><p><i>Subhâna rabbiyal a‘lâ wa bihamdih.</i></p><p class="mut">Maha Suci Tuhanku Yang Maha Tinggi, dan segala puji bagi-Nya.</p></div></details>
+    <details class="box"><summary>Duduk di antara dua sujud</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">رَبِّ اغْفِرْ لِيْ وَارْحَمْنِيْ وَاجْبُرْنِيْ وَارْفَعْنِيْ وَارْزُقْنِيْ وَاهْدِنِيْ وَعَافِنِيْ وَاعْفُ عَنِّيْ</p><p><i>Rabbighfir lî warhamnî wajburnî warfa‘nî warzuqnî wahdinî wa ‘âfinî wa‘fu ‘annî.</i></p><p class="mut">Tuhanku, ampuni, rahmati, cukupkan, angkat derajat, beri rezeki, beri petunjuk, sehatkan, dan maafkan aku.</p></div></details>
+    <details class="box"><summary>Tasyahud awal</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">اَلتَّحِيَّاتُ الْمُبَارَكَاتُ الصَّلَوَاتُ الطَّيِّبَاتُ لِلّٰهِ. اَلسَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللّٰهِ وَبَرَكَاتُهُ. اَلسَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللّٰهِ الصَّالِحِيْنَ. أَشْهَدُ أَنْ لَا إِلٰهَ إِلَّا اللّٰهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا رَسُوْلُ اللّٰهِ. اَللّٰهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ</p><p><i>At-tahiyyâtul mubârakâtus shalawâtut thayyibâtu lillâh. As-salâmu ‘alaika ayyuhan nabiyyu wa rahmatullâhi wa barakâtuh. As-salâmu ‘alainâ wa ‘alâ ‘ibâdillâhis shâlihîn. Asyhadu an lâ ilâha illallâh, wa asyhadu anna Muhammadan rasûlullâh. Allâhumma shalli ‘alâ sayyidinâ Muhammad.</i></p><p class="mut">Segala penghormatan dan kebaikan milik Allah. Salam untuk Nabi, untuk kami, dan para hamba yang saleh. Aku bersaksi tiada tuhan selain Allah dan Muhammad utusan Allah. Ya Allah, limpahkan sholawat kepada Nabi Muhammad.</p></div></details>
+    <details class="box"><summary>Tambahan tasyahud akhir</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى سَيِّدِنَا إِبْرَاهِيْمَ وَعَلَى آلِ سَيِّدِنَا إِبْرَاهِيْمَ، وَبَارِكْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى سَيِّدِنَا إِبْرَاهِيْمَ وَعَلَى آلِ سَيِّدِنَا إِبْرَاهِيْمَ، فِي الْعَالَمِيْنَ إِنَّكَ حَمِيْدٌ مَجِيْدٌ</p><p><i>Wa ‘alâ âli sayyidinâ Muhammad, kamâ shallaita ‘alâ sayyidinâ Ibrâhîm wa ‘alâ âli sayyidinâ Ibrâhîm, wa bârik ‘alâ sayyidinâ Muhammad wa ‘alâ âli sayyidinâ Muhammad, kamâ bârakta ‘alâ sayyidinâ Ibrâhîm wa ‘alâ âli sayyidinâ Ibrâhîm, fil ‘âlamîna innaka hamîdum majîd.</i></p><p class="mut">Dibaca setelah tasyahud awal: sholawat dan berkah bagi Nabi Muhammad dan keluarganya, sebagaimana bagi Nabi Ibrahim dan keluarganya.</p></div></details>
+    <details class="box"><summary>Doa qunut (Subuh)</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">اَللّٰهُمَّ اهْدِنِيْ فِيْمَنْ هَدَيْتَ، وَعَافِنِيْ فِيْمَنْ عَافَيْتَ، وَتَوَلَّنِيْ فِيْمَنْ تَوَلَّيْتَ، وَبَارِكْ لِيْ فِيْمَا أَعْطَيْتَ، وَقِنِيْ شَرَّ مَا قَضَيْتَ، فَإِنَّكَ تَقْضِيْ وَلَا يُقْضَى عَلَيْكَ، وَإِنَّهُ لَا يَذِلُّ مَنْ وَالَيْتَ، وَلَا يَعِزُّ مَنْ عَادَيْتَ، تَبَارَكْتَ رَبَّنَا وَتَعَالَيْتَ</p><p><i>Allâhummahdinî fîman hadait, wa ‘âfinî fîman ‘âfait, wa tawallanî fîman tawallait, wa bârik lî fîmâ a‘thait, wa qinî syarra mâ qadhait, fa innaka taqdhî wa lâ yuqdhâ ‘alaik, wa innahu lâ yadzillu man wâlait, wa lâ ya‘izzu man ‘âdait, tabârakta rabbanâ wa ta‘âlait.</i></p><p class="mut">Ya Allah, beri aku petunjuk, kesehatan, perlindungan, dan keberkahan, serta jauhkan aku dari keburukan takdir. Maha Berkah dan Maha Tinggi Engkau.</p></div></details>
+    <details class="box"><summary>Salam</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">اَلسَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللّٰهِ</p><p><i>As-salâmu ‘alaikum wa rahmatullâh.</i></p><p class="mut">Semoga keselamatan dan rahmat Allah tercurah atas kalian.</p></div></details>
+  </section>
+  <section id="wirid" hidden>
+    <details class="box"><summary>Istighfar (3 kali)</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">أَسْتَغْفِرُ اللّٰهَ الْعَظِيْمَ الَّذِيْ لَا إِلٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّوْمُ وَأَتُوْبُ إِلَيْهِ</p><p><i>Astaghfirullâhal ‘azhîmal ladzî lâ ilâha illâ huwal hayyul qayyûmu wa atûbu ilaih.</i></p><p class="mut">Aku memohon ampun kepada Allah Yang Maha Agung, Yang Maha Hidup lagi Maha Berdiri sendiri, dan aku bertobat kepada-Nya.</p></div></details>
+    <details class="box"><summary>Tahlil (3 kali)</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">لَا إِلٰهَ إِلَّا اللّٰهُ وَحْدَهُ لَا شَرِيْكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ يُحْيِيْ وَيُمِيْتُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيْرٌ</p><p><i>Lâ ilâha illallâhu wahdahu lâ syarîka lah, lahul mulku wa lahul hamdu yuhyî wa yumîtu wa huwa ‘alâ kulli syai’in qadîr.</i></p><p class="mut">Tiada tuhan selain Allah Yang Esa. Milik-Nya kerajaan dan pujian, Dia menghidupkan dan mematikan, serta Maha Kuasa atas segala sesuatu.</p></div></details>
+    <details class="box"><summary>Doa memohon keselamatan</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">اَللّٰهُمَّ أَنْتَ السَّلَامُ، وَمِنْكَ السَّلَامُ، وَإِلَيْكَ يَعُوْدُ السَّلَامُ، فَحَيِّنَا رَبَّنَا بِالسَّلَامِ، وَأَدْخِلْنَا الْجَنَّةَ دَارَ السَّلَامِ، تَبَارَكْتَ رَبَّنَا وَتَعَالَيْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ</p><p><i>Allâhumma antas salâm, wa minkas salâm, wa ilaika ya‘ûdus salâm, fa hayyinâ rabbanâ bis salâm, wa adkhilnal jannata dâras salâm, tabârakta rabbanâ wa ta‘âlaita yâ dzal jalâli wal ikrâm.</i></p><p class="mut">Ya Allah, Engkau sumber keselamatan. Hidupkan kami dengan selamat dan masukkan kami ke surga, wahai Pemilik keagungan dan kemuliaan.</p></div></details>
+    <details class="box"><summary>Tasbih (33 kali)</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">سُبْحَانَ اللّٰهِ</p><p><i>Subhânallâh.</i></p><p class="mut">Maha Suci Allah.</p></div></details>
+    <details class="box"><summary>Tahmid (33 kali)</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">اَلْحَمْدُ لِلّٰهِ</p><p><i>Alhamdulillâh.</i></p><p class="mut">Segala puji bagi Allah.</p></div></details>
+    <details class="box"><summary>Takbir (33 kali)</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">اَللّٰهُ أَكْبَرُ</p><p><i>Allâhu akbar.</i></p><p class="mut">Allah Maha Besar.</p></div></details>
+    <details class="box"><summary>Doa kebaikan dunia akhirat</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ</p><p><i>Rabbanâ âtinâ fid dunyâ hasanah, wa fil âkhirati hasanah, wa qinâ ‘adzâban nâr.</i></p><p class="mut">Ya Tuhan kami, berilah kami kebaikan di dunia dan akhirat, dan lindungi kami dari siksa neraka.</p></div></details>
+    <details class="box"><summary>Doa untuk orang tua</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">رَبِّ اغْفِرْ لِيْ وَلِوَالِدَيَّ وَارْحَمْهُمَا كَمَا رَبَّيَانِيْ صَغِيْرًا</p><p><i>Rabbighfir lî wa liwâlidayya warhamhumâ kamâ rabbayânî shaghîrâ.</i></p><p class="mut">Tuhanku, ampuni aku dan kedua orang tuaku, sayangi mereka sebagaimana mereka mendidikku sewaktu kecil.</p></div></details>
+  </section>
+</main>
+<footer>Dihitung otomatis (Subuh 20°, Isya 18°, ihtiyat 2 menit). Cocokkan dengan jadwal resmi Kemenag atau masjid setempat.<br>🤲 Semoga ibadahmu lancar<br>© Leafcoder Digital 🍃</footer>
+<script>
+const $=id=>document.getElementById(id);
+const CITIES=`Banda Aceh,5.548,95.324,7;Medan,3.595,98.672,7;Padang,-0.947,100.417,7;Pekanbaru,0.507,101.448,7;Tanjungpinang,0.919,104.446,7;Jambi,-1.610,103.613,7;Palembang,-2.976,104.775,7;Bengkulu,-3.800,102.266,7;Bandar Lampung,-5.450,105.267,7;Pangkalpinang,-2.129,106.114,7;Jakarta,-6.175,106.827,7;Serang,-6.120,106.150,7;Bandung,-6.917,107.619,7;Semarang,-6.967,110.417,7;Yogyakarta,-7.796,110.370,7;Surabaya,-7.258,112.752,7;Pontianak,-0.027,109.343,7;Palangka Raya,-2.208,113.917,7;Banjarmasin,-3.319,114.592,8;Samarinda,-0.502,117.154,8;Tanjung Selor,2.838,117.365,8;Denpasar,-8.650,115.217,8;Mataram,-8.583,116.117,8;Kupang,-10.177,123.607,8;Makassar,-5.148,119.432,8;Mamuju,-2.675,118.889,8;Palu,-0.900,119.870,8;Kendari,-3.998,122.513,8;Gorontalo,0.544,123.060,8;Manado,1.475,124.842,8;Ambon,-3.695,128.181,9;Sofifi,0.737,127.559,9;Manokwari,-0.862,134.062,9;Sorong,-0.876,131.255,9;Jayapura,-2.533,140.717,9;Nabire,-3.368,135.496,9;Wamena,-4.097,138.951,9;Merauke,-8.493,140.402,9`
+.split(';').map(s=>{const [n,a,o,z]=s.split(',');return{n,lat:+a,lon:+o,tz:+z}});
+'Aceh,Sumatera Utara,Sumatera Barat,Riau,Kepulauan Riau,Jambi,Sumatera Selatan,Bengkulu,Lampung,Kepulauan Bangka Belitung,DKI Jakarta,Banten,Jawa Barat,Jawa Tengah,DI Yogyakarta,Jawa Timur,Kalimantan Barat,Kalimantan Tengah,Kalimantan Selatan,Kalimantan Timur,Kalimantan Utara,Bali,Nusa Tenggara Barat,Nusa Tenggara Timur,Sulawesi Selatan,Sulawesi Barat,Sulawesi Tengah,Sulawesi Tenggara,Gorontalo,Sulawesi Utara,Maluku,Maluku Utara,Papua Barat,Papua Barat Daya,Papua,Papua Tengah,Papua Pegunungan,Papua Selatan'.split(',').forEach((v,i)=>CITIES[i].detail=CITIES[i].n+', '+v);
+CITIES.push({n:'Tangerang',lat:-6.178,lon:106.630,tz:7,detail:'Tangerang, Banten'});
+const NAMES=['Imsak','Subuh','Terbit','Dhuha','Dzuhur','Ashar','Maghrib','Isya'];
+const ICONS=['🌌','🌄','🌅','🌤️','☀️','⛅','🌇','🌙'];
+const R=Math.PI/180,sin=a=>Math.sin(a*R),cos=a=>Math.cos(a*R);
+const load=k=>{try{return localStorage.getItem(k)}catch{return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+
+// Hasil: menit sejak tengah malam waktu setempat, urut sesuai NAMES
+function times(y,m,d,p){
+  const n=Date.UTC(y,m,d)/864e5-10957.5+.5-p.lon/360;
+  const g=357.529+.98560028*n,q=280.459+.98564736*n;
+  const L=q+1.915*sin(g)+.02*sin(2*g),e=23.439-.00000036*n;
+  const ra=Math.atan2(cos(e)*sin(L),cos(L))/R/15;
+  const dec=Math.asin(sin(e)*sin(L))/R;
+  const eqt=((q/15-ra)%24+36)%24-12;
+  const noon=12+p.tz-p.lon/15-eqt;
+  const T=a=>Math.acos((-sin(a)-sin(dec)*sin(p.lat))/(cos(dec)*cos(p.lat)))/R/15;
+  const asr=Math.atan(1/(1+Math.tan(Math.abs(p.lat-dec)*R)))/R;
+  const up=h=>Math.ceil(h*60)+2;
+  const subuh=up(noon-T(20));
+  return[subuh-10,subuh,Math.floor((noon-T(.833))*60)-2,up(noon-T(-4.5)),up(noon),up(noon+T(-asr)),up(noon+T(.833)),up(noon+T(18))];
+}
+const pad=n=>String(n).padStart(2,'0');
+const hm=t=>pad(Math.floor(t/60)%24)+':'+pad(t%60);
+const zone=z=>({7:'WIB',8:'WITA',9:'WIT'}[z]||'UTC'+(z>=0?'+':'')+z);
+const now=()=>new Date(Date.now()+place.tz*36e5); // baca dengan getUTC*
+
+let place=CITIES.find(c=>c.n===load('kota'))||CITIES.find(c=>c.n==='Tangerang');
+
+function tick(){
+  const t=now(),y=t.getUTCFullYear(),m=t.getUTCMonth(),d=t.getUTCDate();
+  const today=times(y,m,d,place);
+  const sec=t.getUTCHours()*3600+t.getUTCMinutes()*60+t.getUTCSeconds();
+  // hitung mundur hanya untuk imsak dan sholat wajib
+  let i=[0,1,4,5,6,7].find(i=>today[i]*60>sec),target;
+  if(i===undefined){i=0;target=times(y,m,d+1,place)[0]*60+86400}
+  else target=today[i]*60;
+  const s=target-sec;
+  $('label').textContent=`⏳ Menuju ${ICONS[i]} ${NAMES[i]} (${hm(Math.floor(target/60))} ${zone(place.tz)})`;
+  $('count').textContent=[s/3600,s/60%60,s%60].map(v=>pad(Math.floor(v))).join(':');
+  const opt={timeZone:'UTC',day:'numeric',month:'long',year:'numeric'};
+  let hijri='';
+  try{hijri=' / '+new Intl.DateTimeFormat('id-ID-u-ca-islamic-umalqura',opt).format(t)+' (perkiraan)'}catch{}
+  $('date').textContent=new Intl.DateTimeFormat('id-ID',{...opt,weekday:'long'}).format(t)+hijri;
+  const jam=t.getUTCHours()+t.getUTCMinutes()/60;
+  document.querySelector('#hari>.pad').dataset.waktu=jam>=4&&jam<11?'pagi':jam>=11&&jam<15?'siang':jam>=15&&jam<18.5?'sore':'malam';
+  $('loc').textContent='📍 '+(place.detail||place.n);
+  $('place').textContent='🕌 Jadwal sholat '+place.n;
+  $('list').innerHTML=NAMES.map((n,k)=>`<div class="row${k===i?' next':''}"><span>${ICONS[k]} ${n}</span><span>${hm(today[k])}</span></div>`).join('');
+}
+function monthly(){
+  const [y,m]=$('month').value.split('-').map(Number);
+  if(!y)return;
+  const today=now().toISOString().slice(0,10);
+  let h='<tr><th>Tgl</th>'+NAMES.map(n=>`<th>${n}</th>`).join('')+'</tr>';
+  const days=new Date(Date.UTC(y,m,0)).getUTCDate();
+  for(let d=1;d<=days;d++){
+    const cur=`${y}-${pad(m)}-${pad(d)}`===today;
+    h+=`<tr class="${cur?'today':''}"><td>${d}</td>${times(y,m-1,d,place).map(t=>`<td>${hm(t)}</td>`).join('')}</tr>`;
+  }
+  $('table').innerHTML=h;
+}
+function render(){tick();monthly()}
+
+function theme(v){
+  document.documentElement.dataset.theme=v;
+  $('theme').textContent=v==='dark'?'☀️ Mode terang':'🌙 Mode gelap';
+}
+theme(load('tema')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
+$('theme').onclick=()=>{const v=document.documentElement.dataset.theme==='dark'?'light':'dark';theme(v);save('tema',v)};
+
+$('city').innerHTML=CITIES.map(c=>c.n).sort().map(n=>`<option>${n}</option>`).join('')+'<option hidden>Lokasi saya</option>';
+$('city').value=place.n;
+$('city').onchange=e=>{place=CITIES.find(c=>c.n===e.target.value);save('kota',place.n);$('msg').textContent='';render()};
+$('gps').onclick=()=>{
+  const fail=()=>$('msg').textContent='Lokasi tidak bisa dibaca. Izinkan akses lokasi atau pilih kota dari daftar.';
+  if(!navigator.geolocation)return fail();
+  $('msg').textContent='Mencari lokasi…';
+  navigator.geolocation.getCurrentPosition(({coords:c})=>{
+    place={n:'Lokasi saya',lat:c.latitude,lon:c.longitude,tz:-new Date().getTimezoneOffset()/60};
+    $('city').value=place.n;$('msg').textContent='';render();
+    const p=place;
+    fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&accept-language=id&lat=${p.lat}&lon=${p.lon}`)
+      .then(r=>r.ok?r.json():Promise.reject())
+      .then(({address:a})=>{
+        p.detail=[a.village||a.suburb||a.neighbourhood,a.city_district||a.municipality,a.city||a.county,a.state].filter(Boolean).join(', ');
+        tick();
+      })
+      .catch(()=>$('msg').textContent='Nama lokasi tidak bisa dimuat, jadwal tetap sesuai koordinat Anda.');
+  },fail,{timeout:10000});
+};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-tab]').forEach(x=>{
+    x.setAttribute('aria-selected',x===b);
+    $(x.dataset.tab).hidden=x!==b;
+  });
+});
+$('month').value=now().toISOString().slice(0,7);
+$('month').onchange=monthly;
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+let prompter;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompter=e;$('install').hidden=false});
+$('install').onclick=async()=>{$('install').hidden=true;await prompter.prompt()};
+addEventListener('appinstalled',()=>$('install').hidden=true);
+setInterval(tick,1000);
+</script>
+</body>
+</html>

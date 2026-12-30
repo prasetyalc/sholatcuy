@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sholatcuy by Leafcoder Digital</title>
-<meta name="description" content="Cek jadwal sholat fardhu tepat waktu, jangan lupa Sholatcuy!">
+<meta name="description" content="Cek jadwal sholat fardhu terbaru tepat waktu, jangan lupa Sholatcuy!">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f883d">
 <link rel="icon" href="icon-192.png">
@@ -71,6 +71,14 @@ footer{padding:24px 16px;text-align:center;font-size:12px;color:var(--mut)}
   header nav{position:fixed;left:0;right:0;bottom:0;z-index:5;max-width:none;background:var(--sub);border-top:1px solid var(--line);padding:8px 8px env(safe-area-inset-bottom,0px)}
   header nav button{flex:1;min-width:0;white-space:normal;font-size:12px;line-height:1.3;padding:10px 4px;border-radius:14px 14px 0 0}
 }
+#up{position:fixed;right:16px;bottom:24px;z-index:6;width:52px;height:52px;padding:3px;border:0;display:grid;place-items:center;background:conic-gradient(var(--ok) calc(var(--p,0)*1%),var(--line) 0);box-shadow:0 10px 24px -8px #0008;opacity:0;visibility:hidden;transform:translateY(24px) scale(.6);transition:opacity .3s,visibility .3s,transform .45s cubic-bezier(.34,1.56,.64,1)}
+#up.show{opacity:1;visibility:visible;transform:none}
+#up.show:hover{transform:translateY(-4px)}
+#up:active{scale:.92}
+#up span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--sub);font-size:22px;font-weight:700}
+#up:hover span{background:var(--ok);color:#fff}
+@media(max-width:640px){#up{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+@media(prefers-reduced-motion:reduce){#up{transition:none}}
 </style>
 </head>
 <body>
@@ -134,8 +142,8 @@ footer{padding:24px 16px;text-align:center;font-size:12px;color:var(--mut)}
     <details class="box"><summary>Doa untuk orang tua</summary><div class="pad"><p class="arab" dir="rtl" lang="ar">رَبِّ اغْفِرْ لِيْ وَلِوَالِدَيَّ وَارْحَمْهُمَا كَمَا رَبَّيَانِيْ صَغِيْرًا</p><p><i>Rabbighfir lî wa liwâlidayya warhamhumâ kamâ rabbayânî shaghîrâ.</i></p><p class="mut">Tuhanku, ampuni aku dan kedua orang tuaku, sayangi mereka sebagaimana mereka mendidikku sewaktu kecil.</p></div></details>
   </section>
 </main>
-<footer><br><br>© 2027 Leafcoder Digital - "Sesungguhnya shalat itu adalah kewajiban yang ditentukan waktu-waktunya bagi orang-orang yang beriman." (QS. An-Nisa: 103)
-</footer>
+<footer>© 2027 Leafcoder Digital - “Sesungguhnya shalat itu adalah kewajiban yang ditentukan waktu-waktunya bagi orang-orang yang beriman.” (QS. An-Nisa: 103)</footer>
+<button id="up" aria-label="Kembali ke atas" title="Kembali ke atas"><span aria-hidden="true">↑</span></button>
 <script>
 const $=id=>document.getElementById(id);
 const CITIES=`Banda Aceh,5.548,95.324,7;Medan,3.595,98.672,7;Padang,-0.947,100.417,7;Pekanbaru,0.507,101.448,7;Tanjungpinang,0.919,104.446,7;Jambi,-1.610,103.613,7;Palembang,-2.976,104.775,7;Bengkulu,-3.800,102.266,7;Bandar Lampung,-5.450,105.267,7;Pangkalpinang,-2.129,106.114,7;Jakarta,-6.175,106.827,7;Serang,-6.120,106.150,7;Bandung,-6.917,107.619,7;Semarang,-6.967,110.417,7;Yogyakarta,-7.796,110.370,7;Surabaya,-7.258,112.752,7;Pontianak,-0.027,109.343,7;Palangka Raya,-2.208,113.917,7;Banjarmasin,-3.319,114.592,8;Samarinda,-0.502,117.154,8;Tanjung Selor,2.838,117.365,8;Denpasar,-8.650,115.217,8;Mataram,-8.583,116.117,8;Kupang,-10.177,123.607,8;Makassar,-5.148,119.432,8;Mamuju,-2.675,118.889,8;Palu,-0.900,119.870,8;Kendari,-3.998,122.513,8;Gorontalo,0.544,123.060,8;Manado,1.475,124.842,8;Ambon,-3.695,128.181,9;Sofifi,0.737,127.559,9;Manokwari,-0.862,134.062,9;Sorong,-0.876,131.255,9;Jayapura,-2.533,140.717,9;Nabire,-3.368,135.496,9;Wamena,-4.097,138.951,9;Merauke,-8.493,140.402,9`
@@ -247,6 +255,14 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompter=e;$('inst
 $('install').onclick=async()=>{$('install').hidden=true;await prompter.prompt()};
 addEventListener('appinstalled',()=>$('install').hidden=true);
 setInterval(tick,1000);
+const onScroll=()=>{
+  const max=document.documentElement.scrollHeight-innerHeight;
+  $('up').classList.toggle('show',scrollY>200);
+  $('up').style.setProperty('--p',max>0?scrollY/max*100:0);
+};
+addEventListener('scroll',onScroll,{passive:true});
+onScroll();
+$('up').onclick=()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 </script>
 </body>
 </html>
